@@ -19,7 +19,7 @@ require __DIR__ . '/../views/partials/header.php';
           </div>
         </div>
         <div class="card" style="margin-top:18px"><h3>Prakiraan cuaca lokasi</h3>
-          <p class="mut" id="cuaca" style="margin-top:10px">Memuat cuaca...</p></div>
+          <div style="display:flex;gap:28px;margin-top:10px;align-items:center"><div><b style="font-size:26px" id="wSuhu">--°C</b><div class="mut" style="font-size:12px" id="wLangit">Memuat...</div></div><div class="mut" style="font-size:12px"><span id="wInfo"></span><br><span style="color:var(--pink)">Sumber: Open-Meteo</span></div></div></div>
       </div>
       <div><div class="card"><h3>Pilih kategori tiket</h3>
         <div id="cats"></div>

@@ -6,9 +6,19 @@ const poster=c=>c.img?`<img class="poster" src="${c.img}" alt="Poster ${c.a}" st
 const evCard=(c,i)=>`<div class="ev" onclick="openDetail(${i})">${poster(c)}<h3>${c.a} - ${c.n}</h3><div class="mut" style="font-size:12px">${c.date}</div><span class="tag">K-pop · mulai dari ${idr(c.price)}</span><div class="bar"><div class="dt">${c.mon}<b>${c.day}</b></div><div><div style="font-size:12px;font-weight:600">${c.venue}</div><div class="mut" style="font-size:11px">${c.city}</div></div><span class="badge ${c.bc}" style="margin-left:auto;font-size:10px">${c.st}</span></div></div>`;
 
 function openDetail(i){location.href='/detail.php?k='+C[i].id}
-const kota=new URLSearchParams(location.search).get('kota');
+/* ---- pencarian: hanya dari data database ---- */
+const rapi=t=>t.toLowerCase().replace(/[^a-z0-9 ]/g,'');
+function cocok(c,q){const k=rapi(q).trim();return !k||[c.a,c.n,c.city,c.venue].some(t=>(' '+rapi(t)).includes(' '+k))}
+const url=new URLSearchParams(location.search), kota=url.get('kota');
+function tampilkan(q){if(!$('gridEvents'))return;
+ $('gridEvents').innerHTML=C.map((c,i)=>cocok(c,q)&&(!kota||c.city===kota)?evCard(c,i):'').join('')||'<p class="mut">Konser tidak ditemukan.</p>'}
+document.querySelectorAll('.cari').forEach(box=>{const input=box.querySelector('input'),saran=box.querySelector('.saran');
+ input.addEventListener('input',()=>{const q=input.value;
+  saran.innerHTML=rapi(q).trim()?C.map((c,i)=>cocok(c,q)?`<div class="opt" onclick="openDetail(${i})"><span>${c.a}</span><span class="mut">${c.city}</span></div>`:'').join(''):'';
+  if(input.id==='qEvents')tampilkan(q)})});
+if($('qEvents'))$('qEvents').value=url.get('q')||'';
+tampilkan(url.get('q')||'');
 if($('gridHome'))$('gridHome').innerHTML=C.slice(0,4).map(evCard).join('');
-if($('gridEvents'))$('gridEvents').innerHTML=C.map((c,i)=>!kota||c.city===kota?evCard(c,i):'').join('')||'<p class="mut">Belum ada konser di kota ini.</p>';
 if($('oPoster2')&&C[1]){$('oPoster2').innerHTML=poster(C[0]);$('oPoster3').innerHTML=poster(C[1])}
 if($('tbody')){
 document.getElementById('tbody').innerHTML=C.map((c,i)=>`<tr id="r${i}"><td>${c.a} - ${c.n}</td><td>${c.date.split(', ')[1]}</td><td>${c.city}</td><td><span class="badge ${c.bc}" id="s${i}">${c.st}</span></td><td id="a${i}"><button class="chip">Ubah</button> <button class="chip" style="color:var(--bad)" onclick="softDel(${i})">Hapus</button></td></tr>`).join('');
@@ -50,10 +60,12 @@ if($('cats')){
  $('dCrumb').innerHTML=c.a;$('dPoster').innerHTML=poster(c);$('dTitle').innerHTML=c.a+' - '+c.n;$('dMeta').innerHTML=c.date+'<br>'+c.venue+', '+c.city;
  $('cats').innerHTML=c.kat.map((k,j)=>`<div class="row"><div><b>${k.k}</b><div class="mut" style="font-size:12px">Sisa ${k.s} tiket</div></div><div style="text-align:right"><b>${idr(k.h)}</b><div style="margin-top:4px"><span class="stepper"><button onclick="chg(${j},-1)">-</button><span id="q${j}">0</span><button onclick="chg(${j},1)">+</button></span></div></div></div>`).join('');
  if(c.st==='Segera dibuka'){const b=document.querySelector('[onclick="toCheckout()"]');b.disabled=true;b.textContent='Segera dibuka'}
- fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lng}&current=temperature_2m,wind_speed_10m`)
+ fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lng}&current=temperature_2m,wind_speed_10m,cloud_cover,precipitation`)
   .then(r=>{if(!r.ok)throw 0;return r.json()})
-  .then(d=>$('cuaca').textContent=`Saat ini ${d.current.temperature_2m}°C, angin ${d.current.wind_speed_10m} km/jam (Open-Meteo)`)
-  .catch(()=>$('cuaca').textContent='Cuaca gagal dimuat. Muat ulang halaman untuk mencoba lagi.');
+  .then(({current:w})=>{$('wSuhu').textContent=Math.round(w.temperature_2m)+'°C';
+   $('wLangit').textContent=w.precipitation>0?'Hujan':w.cloud_cover>50?'Berawan':'Cerah';
+   $('wInfo').textContent=`Hujan ${w.precipitation} mm · Angin ${Math.round(w.wind_speed_10m)} km/jam`})
+  .catch(()=>$('wLangit').textContent='Gagal dimuat, coba muat ulang.');
 }
 function total(){$('dTotal').textContent=idr(qty.reduce((s,q,j)=>s+q*price(j),0));qty.forEach((q,j)=>$('q'+j).textContent=q)}
 function chg(j,d){const t=qty.reduce((a,b)=>a+b,0),e=$('dErr');e.classList.remove('show');
@@ -106,7 +118,7 @@ function closeDD(){document.querySelectorAll('.dd').forEach(d=>d.classList.remov
 function tog(btn,id){const d=document.getElementById(id),o=d.classList.contains('open');closeDD();if(!o){d.classList.add('open');btn.classList.add('on')}}
 document.getElementById('bSearch').onclick=e=>{e.stopPropagation();tog(e.currentTarget,'ddSearch')};
 document.getElementById('bLang').onclick=e=>{e.stopPropagation();tog(e.currentTarget,'ddLang')};
-document.addEventListener('click',e=>{if(!e.target.closest('.dd'))closeDD()});
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))closeDD();if(!e.target.closest('.cari'))document.querySelectorAll('.saran').forEach(x=>x.innerHTML='')});
 function pickLang(el){document.querySelectorAll('#ddLang .opt').forEach(o=>{o.classList.remove('on');o.lastElementChild.textContent=''});el.classList.add('on');el.lastElementChild.innerHTML='&#10003;'}
 
 if($('halamanLogin'))openAuth();
