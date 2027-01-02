@@ -5,7 +5,7 @@
     <div><div class="logo"><i></i><b>Spotlite</b></div><p class="mut" style="margin:10px 0 14px">Tiket konser K-pop resmi, cepat, dan bisa dicek keasliannya.</p><a class="btn sm" href="/events.php" style="display:inline-flex;color:#fff;margin:0">Lihat konser</a></div>
     <div><h4>Jelajahi</h4><a href="/index.php">Home</a><a href="/events.php">Events</a><a href="/cek-tiket.php">Cek Tiket</a></div>
     <div><h4>Akun</h4><a href="#" onclick="openAuth();return false">Sign in</a><a href="/pesanan.php">Pesanan Saya</a></div>
-    <div><h4>Bantuan</h4><a>Panduan</a><a>Kebijakan Privasi</a><a>Syarat dan Ketentuan</a></div>
+    <div><h4>Bantuan</h4><a href="/bantuan.php#panduan">Panduan</a><a href="/bantuan.php#privasi">Kebijakan Privasi</a><a href="/bantuan.php#syarat">Syarat dan Ketentuan</a></div>
   </div>
   <div class="word">SPOTLITE</div>
   <div class="cp"><span>© 2026 Spotlite · Aplikasi demo tugas. Nama artis dan data konser hanya contoh.</span></div>
@@ -37,6 +37,6 @@
 </div>
 
 <script>const C = <?= json_encode(daftarKonser(), JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+<script>const ME = <?= json_encode(me(), JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
 <script src="/assets/js/app.js"></script>
-</body>
-</html>
+<script src="/assets/js/akun.js"></script>

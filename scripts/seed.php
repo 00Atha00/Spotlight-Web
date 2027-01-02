@@ -6,6 +6,9 @@ use MongoDB\BSON\UTCDateTime;
 
 $db = db();
 
+$sandiAdmin = $_ENV['ADMIN_PASSWORD'] ?? '';
+if (strlen($sandiAdmin) < 8) exit("Isi ADMIN_PASSWORD (min. 8 karakter) di file .env\n");
+
 // Hanya untuk pengembangan: kosongkan data lama
 foreach (['users', 'concerts', 'orders', 'tickets'] as $nama) {
     $db->selectCollection($nama)->deleteMany([]);
@@ -22,7 +25,7 @@ $db->selectCollection('users')->insertOne([
     'nama'          => 'Admin Spotlite',
     'email'         => 'admin@spotlite.test',
     'no_hp'         => '081200000000',
-    'password_hash' => password_hash('Admin12345', PASSWORD_DEFAULT),
+    'password_hash' => password_hash($sandiAdmin, PASSWORD_DEFAULT),
     'role'          => 'admin',
     'dibuat_pada'   => new UTCDateTime(),
 ]);
@@ -73,3 +76,4 @@ foreach ($konser as [$artis, $tur, $kota, $venue, $tgl, $harga, $kuota, $dibuka,
 }
 
 echo "Seed selesai: 1 admin dan " . count($konser) . " konser.\n";
+require __DIR__ . '/atur-kursi.php';

@@ -195,3 +195,27 @@ body.authpage .modal{position:static;background:transparent;backdrop-filter:none
 .cari .saran{position:absolute;left:0;right:0;top:100%;z-index:70;max-height:240px;overflow-y:auto;background:#0E0820;border-radius:12px}
 .saran .opt{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--line)}
 .dd .cari .saran{position:static;margin-bottom:8px}
+
+/* ---- foto dari proposal: tampil kalau filenya ada di assets/img ---- */
+body{background-image:radial-gradient(70% 45% at 50% 0%,rgba(212,0,255,.22),transparent 70%),url('../img/bg.jpg');background-size:auto,100% auto;background-repeat:no-repeat,repeat-y}
+.auth .art{background:linear-gradient(180deg,transparent 40%,rgba(7,4,15,.9)),url('../img/bts-login.jpg') center/cover,linear-gradient(180deg,#D400FF 0%,#4A0F8F 40%,#07040F 100%)}
+
+/* ---- tombol kembali ---- */
+.back{display:grid;place-items:center;width:46px;height:46px;margin:20px 0 12px;border-radius:50%;border:1px solid rgba(255,156,245,.6);background:linear-gradient(180deg,rgba(255,156,245,.45),rgba(7,4,15,.9))}
+.back svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dd a.opt,.dd div.opt{margin-top:6px}
+
+/* ---- admin ---- */
+body.admin .ft{display:none}
+body.admin main{padding-bottom:48px}
+.bar-jual{height:8px;margin:12px 0 6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar-jual i{display:block;height:100%;background:var(--mag)}
+
+/* ---- denah kursi ---- */
+.panggung{margin:12px 12% 4px;padding:6px;text-align:center;letter-spacing:4px;font-size:12px;border-radius:0 0 40px 40px;background:var(--line)}
+.blok{margin-top:14px;text-align:center}
+.denah{display:grid;grid-template-columns:repeat(10,minmax(0,30px));justify-content:center;gap:4px;margin-top:6px}
+.kursi{aspect-ratio:1;font-size:9px;border-radius:6px 6px 3px 3px;border:1px solid var(--pink);cursor:pointer}
+.k1 .kursi{border-color:var(--mag)}.k2 .kursi{border-color:#8B3FD0}
+.kursi.dipilih{background:var(--mag)}
+.kursi:disabled{background:#3a3344;border-color:#3a3344;color:#777;cursor:not-allowed}

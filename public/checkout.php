@@ -1,27 +1,30 @@
 <?php
 require __DIR__ . '/../app/konser.php';
+wajibHalaman();
+bersihkanPesanan();
+$id = $_GET['id'] ?? '';
+$o = is_string($id) && preg_match('/^[a-f0-9]{24}$/', $id) ? db()->selectCollection('orders')->findOne(
+    ['_id' => new MongoDB\BSON\ObjectId($id), 'user_id' => new MongoDB\BSON\ObjectId(me()['id']), 'status' => 'menunggu']) : null;
+if (!$o) { header('Location: /pesanan.php'); exit; }
+$rp = fn($n) => 'Rp' . number_format($n, 0, ',', '.');
 $judul = 'Checkout';
 $aktif = '';
 require __DIR__ . '/../views/partials/header.php';
 ?>
-<section class="page on" id="p-checkout">
-  <div class="wrap"><div class="crumb">Spotlite / Checkout</div><h2>Checkout</h2><p class="mut">Periksa pesananmu lalu bayar sebelum waktu habis.</p>
-    <div class="two">
-      <div>
-        <div class="card" style="display:flex;gap:16px;align-items:center;margin-bottom:18px"><div style="width:84px;flex:none" id="cPoster"></div><div><h3 id="cTitle"></h3><div class="mut" id="cMeta" style="font-size:12px"></div></div></div>
-        <div class="card"><h3>Data pembeli</h3>
-          <label class="lb">Nama lengkap</label><input class="field" value="Athalia">
-          <label class="lb">Email</label><input class="field" value="name@email.com">
-          <label class="lb">Nomor HP</label><input class="field" id="cHp" value="0812">
-          <div class="errmsg" id="hpErr">Nomor HP minimal 10 digit.</div></div>
-      </div>
-      <div><div class="card">
-        <div class="timer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Bayar dalam <b id="tm">15:00</b></div>
-        <div class="row"><span class="mut" id="cLine"></span><b id="cSub"></b></div>
-        <div class="row"><span class="mut">Biaya layanan</span><b>Rp10.000</b></div>
-        <div class="row" style="border:0"><b>Total bayar</b><b style="font-size:20px;color:var(--pink)" id="cTot"></b></div>
-        <button class="btn w" onclick="pay()">Bayar sekarang</button>
-        <p class="mut" style="font-size:11px;margin-top:8px;text-align:center">Pembayaran bersifat simulasi</p></div></div>
-    </div></div>
-</section>
+<section class="page on"><div class="wrap"><a class="back" href="/events.php" aria-label="Kembali"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></a><h2>Checkout</h2><p class="mut">Periksa pesananmu lalu bayar sebelum waktu habis.</p>
+  <div class="two">
+    <div class="card"><?= fotoKonser($o['concert_id']) ?><h3><?= htmlspecialchars($o['konser']) ?></h3>
+      <p class="mut" style="margin-top:12px"><?= htmlspecialchars(me()['nama']) ?><br><?= htmlspecialchars(me()['email']) ?><br><?= htmlspecialchars(me()['hp']) ?></p></div>
+    <div class="card">
+      <div class="timer">Bayar dalam <b id="tm"></b></div>
+      <?php foreach ($o['items'] as $x): ?>
+        <div class="row"><span class="mut"><?= htmlspecialchars($x['kategori']) ?> · <?= implode(', ', array_map('labelKursi', [...($x['kursi'] ?? [])])) ?></span><b><?= $rp($x['jumlah'] * $x['harga']) ?></b></div>
+      <?php endforeach ?>
+      <div class="row"><span class="mut">Biaya layanan</span><b>Rp10.000</b></div>
+      <div class="row" style="border:0"><b>Total bayar</b><b style="font-size:20px;color:var(--pink)"><?= $rp($o['total']) ?></b></div>
+      <button class="btn w" onclick="bayar('<?= $o['_id'] ?>')">Bayar sekarang</button>
+      <p class="mut" style="font-size:11px;margin-top:8px;text-align:center">Pembayaran bersifat simulasi</p></div>
+  </div></div></section>
 <?php require __DIR__ . '/../views/partials/footer.php'; ?>
+<script>hitungMundur($('tm'), <?= max(0, $o['batas_bayar']->toDateTime()->getTimestamp() - time()) ?>)</script>
+</body></html>

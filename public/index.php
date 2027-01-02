@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/../app/konser.php';
+if ((me()['role'] ?? '') === 'admin') { header('Location: /admin/index.php'); exit; }
 $judul = 'Home';
 $aktif = 'home';
 require __DIR__ . '/../views/partials/header.php';
